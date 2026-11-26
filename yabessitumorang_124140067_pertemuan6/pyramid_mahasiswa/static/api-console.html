@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API Console — Pyramid Mahasiswa &amp; Matakuliah</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-2: #273449;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --ok: #22c55e;
+    --err: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Tahoma, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  header {
+    padding: 18px 24px;
+    border-bottom: 1px solid #334155;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: baseline;
+  }
+  header h1 { font-size: 18px; margin: 0; }
+  header span { color: var(--muted); font-size: 13px; }
+  main {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 16px;
+    padding: 16px 24px 32px;
+  }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel);
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .card h2 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--muted);
+    margin: 0 0 10px;
+  }
+  .preset-group { margin-bottom: 14px; }
+  .preset-group p {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 0 0 6px;
+  }
+  button {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid #3b4a63;
+    border-radius: 6px;
+    padding: 6px 9px;
+    font-size: 12px;
+    cursor: pointer;
+    margin: 0 4px 6px 0;
+  }
+  button:hover { border-color: var(--accent); color: var(--accent); }
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #06263a;
+    font-weight: 600;
+  }
+  label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin: 10px 0 4px;
+  }
+  input, select, textarea {
+    width: 100%;
+    background: #0b1220;
+    color: var(--text);
+    border: 1px solid #3b4a63;
+    border-radius: 6px;
+    padding: 8px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+  }
+  textarea { min-height: 120px; resize: vertical; }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+  #status {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #334155;
+    color: var(--muted);
+  }
+  #status.ok { background: rgba(34,197,94,.15); color: var(--ok); }
+  #status.err { background: rgba(248,113,113,.15); color: var(--err); }
+  pre {
+    background: #0b1220;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 12px;
+    overflow: auto;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12.5px;
+    line-height: 1.5;
+    max-height: 560px;
+    margin: 8px 0 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  /* Sembunyikan toolbar debug agar tampilan dokumentasi lebih bersih */
+  #pDebugToolbarHandle,
+  #pDebugToolbar { display: none !important; }
+  .result-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .result-head code { color: var(--accent); font-size: 12px; }
+  .hint { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
+  #log pre { max-height: 180px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>API Console — Pyramid Mahasiswa &amp; Matakuliah</h1>
+  <span id="base">memuat…</span>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Preset Request</h2>
+
+    <div class="preset-group">
+      <p>Mahasiswa</p>
+      <button data-preset="mhs-list">GET list</button>
+      <button data-preset="mhs-detail">GET detail #1</button>
+      <button data-preset="mhs-add">POST create</button>
+      <button data-preset="mhs-update">PUT update #1</button>
+      <button data-preset="mhs-delete">DELETE #2</button>
+    </div>
+
+    <div class="preset-group">
+      <p>Matakuliah</p>
+      <button data-preset="mk-list">GET list</button>
+      <button data-preset="mk-detail">GET detail #1</button>
+      <button data-preset="mk-add">POST create</button>
+      <button data-preset="mk-update">PUT update #1</button>
+      <button data-preset="mk-delete">DELETE #3</button>
+    </div>
+
+    <div class="preset-group">
+      <p>Uji validasi &amp; error</p>
+      <button data-preset="mhs-400">POST 400 (tanpa NIM)</button>
+      <button data-preset="mk-400">POST 400 (sks = 0)</button>
+      <button data-preset="mhs-404">GET 404</button>
+    </div>
+
+    <h2 style="margin-top:18px">Request</h2>
+    <div class="row">
+      <div style="flex:0 0 110px">
+        <label for="method">Method</label>
+        <select id="method">
+          <option>GET</option><option>POST</option>
+          <option>PUT</option><option>DELETE</option>
+        </select>
+      </div>
+      <div>
+        <label for="path">Path</label>
+        <input id="path" value="/api/mahasiswa">
+      </div>
+    </div>
+    <label for="body">Body (JSON)</label>
+    <textarea id="body" placeholder="{}"></textarea>
+    <p class="hint">Tekan <b>Kirim</b> untuk mengeksekusi request ke server Pyramid.</p>
+    <button class="primary" id="send" style="margin-top:10px">Kirim</button>
+  </section>
+
+  <div>
+    <section class="card">
+      <div class="result-head">
+        <h2 style="margin:0">Response</h2>
+        <span id="status">belum ada request</span>
+      </div>
+      <pre id="output">Pilih preset di kiri, lalu klik "Kirim".</pre>
+    </section>
+
+    <section class="card" id="log" style="margin-top:16px">
+      <h2>Riwayat Request</h2>
+      <pre id="history">—</pre>
+    </section>
+  </div>
+</main>
+
+<script>
+  const BASE = window.location.origin;
+  document.getElementById('base').textContent = BASE;
+
+  const methodEl = document.getElementById('method');
+  const pathEl = document.getElementById('path');
+  const bodyEl = document.getElementById('body');
+  const outputEl = document.getElementById('output');
+  const statusEl = document.getElementById('status');
+  const historyEl = document.getElementById('history');
+
+  const presets = {
+    'mhs-list': ['GET', '/api/mahasiswa', ''],
+    'mhs-detail': ['GET', '/api/mahasiswa/1', ''],
+    'mhs-add': ['POST', '/api/mahasiswa', JSON.stringify({
+      nim: '67890',
+      nama: 'Ahmad Fadli',
+      jurusan: 'Teknik Elektro',
+      tanggal_lahir: '2001-11-05',
+      alamat: 'Jl. Mawar No. 10, Surabaya'
+    }, null, 2)],
+    'mhs-update': ['PUT', '/api/mahasiswa/1', JSON.stringify({
+      jurusan: 'Informatika Medis',
+      alamat: 'Jl. Dipati Ukur No. 88, Bandung'
+    }, null, 2)],
+    'mhs-delete': ['DELETE', '/api/mahasiswa/2', ''],
+    'mk-list': ['GET', '/api/matakuliah', ''],
+    'mk-detail': ['GET', '/api/matakuliah/1', ''],
+    'mk-add': ['POST', '/api/matakuliah', JSON.stringify({
+      kode_mk: 'IF4050',
+      nama_mk: 'Kecerdasan Buatan',
+      sks: 3,
+      semester: 7
+    }, null, 2)],
+    'mk-update': ['PUT', '/api/matakuliah/1', JSON.stringify({
+      nama_mk: 'Pemrograman Web Lanjut',
+      sks: 4
+    }, null, 2)],
+    'mk-delete': ['DELETE', '/api/matakuliah/3', ''],
+    'mhs-400': ['POST', '/api/mahasiswa', JSON.stringify({
+      nama: 'Mahasiswa Tanpa NIM',
+      jurusan: 'Informatika'
+    }, null, 2)],
+    'mk-400': ['POST', '/api/matakuliah', JSON.stringify({
+      kode_mk: 'IF9999',
+      nama_mk: 'SKS Tidak Valid',
+      sks: 0,
+      semester: 3
+    }, null, 2)],
+    'mhs-404': ['GET', '/api/mahasiswa/9999', '']
+  };
+
+  function applyPreset(name) {
+    const [method, path, body] = presets[name];
+    methodEl.value = method;
+    pathEl.value = path;
+    bodyEl.value = body;
+  }
+
+  document.querySelectorAll('[data-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+  });
+
+  let counter = 0;
+
+  async function send() {
+    const method = methodEl.value;
+    const path = pathEl.value.trim();
+    const options = { method, headers: { 'Accept': 'application/json' } };
+    if (bodyEl.value.trim() && method !== 'GET' && method !== 'DELETE') {
+      options.headers['Content-Type'] = 'application/json';
+      options.body = bodyEl.value;
+    }
+
+    const started = performance.now();
+    outputEl.textContent = 'Mengirim ' + method + ' ' + path + ' …';
+    statusEl.className = '';
+    statusEl.textContent = 'loading';
+
+    try {
+      const response = await fetch(path, options);
+      const elapsed = Math.round(performance.now() - started);
+      const text = await response.text();
+      let pretty = text;
+      try { pretty = JSON.stringify(JSON.parse(text), null, 2); } catch (e) {}
+      outputEl.textContent = pretty || '(body kosong)';
+      statusEl.textContent = response.status + ' ' + response.statusText;
+      statusEl.className = response.ok ? 'ok' : 'err';
+      counter += 1;
+      historyEl.textContent = (counter + '. ' + method + ' ' + path +
+        '  →  ' + response.status + ' (' + elapsed + ' ms)\n') +
+        (historyEl.textContent === '—' ? '' : historyEl.textContent);
+    } catch (error) {
+      outputEl.textContent = String(error);
+      statusEl.textContent = 'network error';
+      statusEl.className = 'err';
+    }
+  }
+
+  document.getElementById('send').addEventListener('click', send);
+
+  // Jalankan preset otomatis dari query string, dipakai untuk dokumentasi.
+  const params = new URLSearchParams(window.location.search);
+  const autoPreset = params.get('preset');
+  if (autoPreset && presets[autoPreset]) {
+    applyPreset(autoPreset);
+    if (params.get('auto') === '1') { send(); }
+  }
+</script>
+</body>
+</html>

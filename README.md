@@ -11,3 +11,4 @@
 | 3 | Aplikasi Manajemen Buku Pribadi | [yabessitumorang_124140067_pertemuan3](yabessitumorang_124140067_pertemuan3) |
 | 4 | Python Dasar (BMI, Nilai Mahasiswa, Modul Matematika) | [yabessitumorang_124140067_pertemuan4](yabessitumorang_124140067_pertemuan4) |
 | 5 | Python OOP (Sistem Perpustakaan) | [yabessitumorang_124140067_pertemuan5](yabessitumorang_124140067_pertemuan5) |
+| 6 | REST API Pyramid (Mahasiswa & Matakuliah) | [yabessitumorang_124140067_pertemuan6](yabessitumorang_124140067_pertemuan6) |

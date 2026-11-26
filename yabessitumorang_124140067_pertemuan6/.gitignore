@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg
+*.egg-info/
+build/
+dist/
+.tox/
+.eggs/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Virtual environment
+venv/
+env/
+env*/
+.venv/
+
+# Database lokal
+*.sqlite
+*.sqlite3
+*.db
+
+# Editor & OS
+.idea/
+.vscode/
+*~
+.*.sw?
+.sw?
+.DS_Store
+*.sublime-project
+*.sublime-workspace
+
+# Log
+*.log
+tmp/
